@@ -1,0 +1,407 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"></head><body style="margin:0">
+<title>Calendario Scuola</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+/* Layout: a bright classroom noticeboard — "coming up" list first, month grid below, crayon-pastel category colours.
+   Deliberately light-only so it looks the same on every parent's phone. */
+:root {
+  --bg: #F2F7FF;
+  --dots: #D6E3F8;
+  --paper: #FFFFFF;
+  --ink: #33365A;
+  --muted: #74789A;
+  --line: #E3E9F5;
+  --accent: #5B8DEF;
+  --accent-soft: #E6EFFE;
+  --today: #FFF6C2;
+  --sun: #FFD84D;
+
+  --c-evento: #FFE3EC;   --c-evento-ink: #C2416F;
+  --c-gita: #DDF6E9;     --c-gita-ink: #23875C;
+  --c-scadenza: #FFEBD6; --c-scadenza-ink: #C25E12;
+  --c-riunione: #E0EEFF; --c-riunione-ink: #2F6DB5;
+  --c-chiusura: #EEE7FF; --c-chiusura-ink: #7556C9;
+
+  --f-display: "Baloo 2", "Trebuchet MS", system-ui, sans-serif;
+  --f-body: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --radius: 18px;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+/* Squared exercise-book paper ("quaderno a quadretti") */
+body { background-color: var(--bg);
+  background-image: linear-gradient(var(--dots) 1px, transparent 1px), linear-gradient(90deg, var(--dots) 1px, transparent 1px);
+  background-size: 22px 22px;
+  color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.5; }
+.ico { width: 1em; height: 1em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -0.125em; }
+.wrap { max-width: 980px; margin: 0 auto; padding-block: 28px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 28px; }
+h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0; line-height: 1.15; }
+
+/* Header */
+header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px;
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px; padding: 20px 22px; box-shadow: 0 6px 0 var(--accent-soft); }
+.brand { display: flex; align-items: center; gap: 16px; min-width: 0; }
+.badge { width: 84px; height: 84px; border-radius: 22px; background: var(--paper); border: 1px solid var(--line); display: grid; place-items: center;
+  flex: none; padding: 8px; }
+.badge img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.eyebrow { font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+h1 { font-size: clamp(32px, 6vw, 46px); font-weight: 800; }
+.crayons { display: flex; gap: 6px; margin-top: 10px; }
+.crayons span { width: 34px; height: 8px; border-radius: 99px; }
+.updated { font-size: 14px; color: var(--muted); background: var(--paper); border: 1px solid var(--line); border-radius: 99px; padding: 6px 14px; }
+.updated b { color: var(--ink); }
+
+.banner { background: var(--accent-soft); border-radius: var(--radius); padding: 14px 18px; font-size: 15px; }
+.banner b { font-weight: 800; }
+
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+section > h2 { font-size: 26px; font-weight: 700; margin-bottom: 14px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.h-ico { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-size: 22px; background: var(--accent-soft); color: var(--accent); }
+section > h2 small { font-family: var(--f-body); font-size: 14px; font-weight: 600; color: var(--muted); }
+
+/* Upcoming list */
+.list { display: grid; gap: 10px; }
+.item { display: grid; grid-template-columns: 64px 1fr; gap: 14px; background: var(--paper); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 14px; align-items: start; }
+.item.is-deadline { border-color: var(--c-scadenza-ink); border-style: dashed; }
+.datebox { border-radius: 12px; text-align: center; padding: 6px 0 8px; background: var(--cat); color: var(--cat-ink); }
+.datebox .dow { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; }
+.datebox .day { font-family: var(--f-display); font-size: 28px; font-weight: 800; line-height: 1; }
+.datebox .mon { font-size: 12px; font-weight: 700; text-transform: uppercase; }
+.body { min-width: 0; display: grid; gap: 4px; }
+.top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.item h3 { font-size: 20px; font-weight: 700; }
+.pill { font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; border-radius: 99px; padding: 3px 10px;
+  background: var(--cat); color: var(--cat-ink); white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; }
+.pill .ico { font-size: 14px; }
+.count { font-size: 13px; font-weight: 800; color: var(--c-scadenza-ink); display: inline-flex; align-items: center; gap: 4px; }
+.meta { font-size: 14px; color: var(--muted); font-weight: 700; display: flex; flex-wrap: wrap; gap: 4px 14px; font-variant-numeric: tabular-nums; }
+.meta span { display: inline-flex; align-items: center; gap: 5px; }
+.notes { font-size: 15px; margin: 2px 0 0; }
+.add { font-size: 14px; font-weight: 700; color: var(--accent); text-decoration: none; justify-self: start; margin-top: 2px; display: inline-flex; align-items: center; gap: 6px; }
+.add:hover { text-decoration: underline; }
+.empty { background: var(--paper); border: 1px dashed var(--line); border-radius: var(--radius); padding: 22px; color: var(--muted); text-align: center; }
+
+[data-cat="evento"]   { --cat: var(--c-evento);   --cat-ink: var(--c-evento-ink); }
+[data-cat="gita"]     { --cat: var(--c-gita);     --cat-ink: var(--c-gita-ink); }
+[data-cat="scadenza"] { --cat: var(--c-scadenza); --cat-ink: var(--c-scadenza-ink); }
+[data-cat="riunione"] { --cat: var(--c-riunione); --cat-ink: var(--c-riunione-ink); }
+[data-cat="chiusura"] { --cat: var(--c-chiusura); --cat-ink: var(--c-chiusura-ink); }
+
+/* Month grid */
+.cal { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; display: grid; gap: 12px; }
+.calhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.calhead h3 { font-size: 22px; font-weight: 700; text-transform: capitalize; }
+.nav { display: flex; gap: 6px; }
+.nav button { font: inherit; font-weight: 800; width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--line);
+  background: var(--paper); color: var(--ink); cursor: pointer; font-size: 18px; }
+.nav button.today-btn { width: auto; border-radius: 99px; padding: 0 14px; font-size: 14px; }
+.nav button:hover { border-color: var(--accent); }
+.grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.wd { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); text-align: center; padding-bottom: 4px; }
+.cell { font: inherit; color: inherit; text-align: left; min-height: 92px; border: 1px solid var(--line); border-radius: 10px; padding: 4px 5px;
+  background: var(--paper); cursor: pointer; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.cell.out { opacity: .4; }
+.cell.weekend { background: var(--bg); }
+.cell.is-today { background: var(--today); }
+.cell[aria-pressed="true"] { border: 2px solid var(--accent); }
+.cell .n { font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.ev { font-size: 11.5px; font-weight: 700; line-height: 1.25; border-radius: 6px; padding: 2px 5px; background: var(--cat); color: var(--cat-ink);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ev .ico { margin-right: 3px; }
+.dots { display: none; gap: 2px; flex-wrap: wrap; justify-content: center; }
+.dot { width: 20px; height: 20px; border-radius: 50%; background: var(--cat); color: var(--cat-ink); display: grid; place-items: center; font-size: 12px; }
+.more { font-size: 11px; font-weight: 700; color: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px; font-weight: 700; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; background: var(--cat); color: var(--cat-ink); border-radius: 99px; padding: 4px 11px; }
+.dayview { display: grid; gap: 10px; }
+.dayview h3 { font-size: 20px; font-weight: 700; text-transform: capitalize; }
+
+footer { font-size: 13px; color: var(--muted); text-align: center; display: grid; gap: 8px; justify-items: center; }
+#app { display: grid; gap: 28px; }
+
+/* Password screen */
+.lock { background: var(--paper); border: 1px solid var(--line); border-radius: 24px; padding: 28px 22px; display: grid; gap: 14px;
+  justify-items: center; text-align: center; max-width: 440px; width: 100%; justify-self: center; box-shadow: 0 6px 0 var(--accent-soft); }
+.lock .h-ico { width: 56px; height: 56px; font-size: 28px; border-radius: 16px; }
+.lock h2 { font-size: 26px; font-weight: 700; }
+.lock p { margin: 0; color: var(--muted); font-size: 15px; }
+.lock form { display: grid; gap: 10px; width: 100%; }
+.lock input { font: inherit; font-size: 17px; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--bg);
+  color: var(--ink); width: 100%; text-align: center; }
+.lock input:focus { border-color: var(--accent); outline: none; }
+.lock button, .linkbtn { font: inherit; font-weight: 800; cursor: pointer; }
+.lock button { font-size: 16px; padding: 12px; border: 0; border-radius: 14px; background: var(--accent); color: var(--paper); }
+.lock button:disabled { opacity: .6; cursor: wait; }
+.lock .err { color: var(--c-evento-ink); font-weight: 700; font-size: 14px; }
+.linkbtn { background: none; border: 0; color: var(--accent); font-size: 13px; padding: 4px 8px; }
+
+@media (max-width: 640px) {
+  .cell { min-height: 54px; align-items: center; padding: 4px 2px; }
+  .cell .ev, .cell .more { display: none; }
+  .cell .dots { display: flex; justify-content: center; }
+  .item { grid-template-columns: 54px 1fr; gap: 12px; padding: 12px; }
+  .datebox .day { font-size: 24px; }
+  header { padding: 16px; }
+  .badge { width: 64px; height: 64px; border-radius: 16px; padding: 6px; }
+}
+@media (prefers-reduced-motion: no-preference) { .cell, .nav button { transition: border-color .15s, background .15s; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="badge"><img src="logo.jpg" alt="Logo di L'Aura delle Scoperte" width="380" height="266"></div>
+      <div>
+        <div class="eyebrow">Calendario per le famiglie</div>
+        <h1 id="school">L'Aura Delle Scoperte</h1>
+        <div class="crayons" aria-hidden="true">
+          <span style="background:var(--c-evento-ink)"></span><span style="background:var(--c-gita-ink)"></span><span style="background:var(--c-scadenza-ink)"></span><span style="background:var(--c-riunione-ink)"></span><span style="background:var(--c-chiusura-ink)"></span>
+        </div>
+      </div>
+    </div>
+    <div class="updated" id="updated" hidden></div>
+  </header>
+
+  <section class="lock" id="lock">
+    <span class="h-ico" aria-hidden="true" data-ico="lock"></span>
+    <h2>Calendario riservato ai genitori</h2>
+    <p>Inserisci la password che hai ricevuto dalla scuola. Il telefono la ricorderà per le prossime volte.</p>
+    <form id="lockForm" autocomplete="on">
+      <label for="pw" class="eyebrow">Password</label>
+      <input id="pw" name="password" type="password" autocomplete="current-password" required>
+      <button type="submit" id="unlockBtn">Apri il calendario</button>
+      <div class="err" id="lockErr" role="alert" hidden></div>
+    </form>
+  </section>
+
+  <main id="app" hidden>
+  <div class="banner" id="banner" hidden></div>
+
+  <section>
+    <h2><span class="h-ico" aria-hidden="true" data-ico="bell"></span>In arrivo <small>i prossimi appuntamenti</small></h2>
+    <div class="list" id="upcoming"><div class="empty">Caricamento del calendario…</div></div>
+  </section>
+
+  <section>
+    <h2><span class="h-ico" aria-hidden="true" data-ico="calendar"></span>Calendario</h2>
+    <div class="cal">
+      <div class="calhead">
+        <h3 id="month"></h3>
+        <div class="nav">
+          <button type="button" id="prev" aria-label="Mese precedente">‹</button>
+          <button type="button" id="todayBtn" class="today-btn">Oggi</button>
+          <button type="button" id="next" aria-label="Mese successivo">›</button>
+        </div>
+      </div>
+      <div class="grid" id="grid"></div>
+      <div class="legend" id="legend"></div>
+    </div>
+  </section>
+
+  <section class="dayview" id="dayview" hidden>
+    <h3 id="daytitle"></h3>
+    <div class="list" id="daylist"></div>
+  </section>
+
+  </main>
+
+  <footer>
+    <span>Questa pagina è l'unico calendario ufficiale per i genitori. Salvala tra i preferiti.</span>
+    <button type="button" class="linkbtn" id="logout" hidden>Dimentica la password su questo dispositivo</button>
+  </footer>
+</div>
+
+<script>
+(() => {
+  const CATS = {
+    evento:   "Evento",
+    gita:     "Gita",
+    scadenza: "Scadenza",
+    riunione: "Incontri Scuola-Famiglia",
+    chiusura: "Scuola chiusa"
+  };
+  const ICONS = {
+    evento:   '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+    gita:     '<rect x="4" y="3" width="16" height="14" rx="3"/><path d="M4 10h16M8 17v2.5M16 17v2.5"/><circle cx="8" cy="13.5" r=".6"/><circle cx="16" cy="13.5" r=".6"/>',
+    scadenza: '<circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 2M4.5 4.5l-2 2M19.5 4.5l2 2"/>',
+    riunione: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17.5 14c2.5 0 4 2 4 5"/>',
+    chiusura: '<path d="M3 11l9-7 9 7"/><path d="M5 9.5V20h14V9.5"/><path d="M10 12.5l4 4M14 12.5l-4 4"/>',
+    clock:    '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    calendar: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><circle cx="8" cy="14.5" r=".6"/><circle cx="12" cy="14.5" r=".6"/><circle cx="16" cy="14.5" r=".6"/>',
+    bell:     '<path d="M6 10a6 6 0 0112 0c0 5.5 2.5 7 2.5 7h-17S6 15.5 6 10z"/><path d="M10 20a2 2 0 004 0"/>',
+    lock:     '<rect x="4.5" y="10.5" width="15" height="10.5" rx="3"/><path d="M8 10.5V7.5a4 4 0 018 0v3"/><circle cx="12" cy="15.5" r="1.3"/>',
+    school:   '<path d="M3 21h18M5 21V10.5L12 6l7 4.5V21"/><path d="M12 6V2.5h4V5h-4"/><path d="M10 21v-4.5h4V21"/><circle cx="12" cy="11.5" r="1.8"/>'
+  };
+  const ico = n => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ""}</svg>`;
+  const $ = id => document.getElementById(id);
+  document.querySelectorAll("[data-ico]").forEach(el => { el.innerHTML = ico(el.dataset.ico); });
+  const fmt = (d, o) => new Intl.DateTimeFormat("it-IT", o).format(d);
+  const parse = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+  const key = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+
+  let events = [], view = new Date(today.getFullYear(), today.getMonth(), 1), selected = null;
+
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const onDay = (e, d) => d >= e.start && d <= e.stop;
+
+  function countdown(e) {
+    if (e.category !== "scadenza") return "";
+    const days = Math.round((e.start - today) / 864e5);
+    if (days < 0) return "";
+    return days === 0 ? "Scade oggi" : days === 1 ? "Scade domani" : `Tra ${days} giorni`;
+  }
+
+  function card(e) {
+    const s = e.start;
+    const range = e.end && e.end !== e.date
+      ? `Dal ${fmt(s, { day: "numeric", month: "long" })} al ${fmt(e.stop, { day: "numeric", month: "long" })}` : "";
+    const time = e.time ? `Ore ${e.time}${e.endTime ? "–" + e.endTime : ""}` : (range ? "" : "Tutto il giorno");
+    const cd = countdown(e);
+    return `<article class="item${e.category === "scadenza" ? " is-deadline" : ""}" data-cat="${esc(e.category)}">
+      <div class="datebox" aria-hidden="true">
+        <div class="dow">${fmt(s, { weekday: "short" })}</div>
+        <div class="day">${s.getDate()}</div>
+        <div class="mon">${fmt(s, { month: "short" })}</div>
+      </div>
+      <div class="body">
+        <div class="top"><h3>${esc(e.title)}</h3><span class="pill">${ico(e.category)}${esc(CATS[e.category] || e.category)}</span>${cd ? `<span class="count">${ico("scadenza")}${cd}</span>` : ""}</div>
+        <div class="meta">${range ? `<span>${ico("calendar")}${range}</span>` : ""}${time ? `<span>${ico("clock")}${time}</span>` : ""}</div>
+        ${e.notes ? `<p class="notes">${esc(e.notes)}</p>` : ""}
+        ${e.link ? `<a class="add" href="${esc(e.link)}" target="_blank" rel="noopener">Maggiori informazioni ↗</a>` : ""}      </div>
+    </article>`;
+  }
+
+  function renderUpcoming() {
+    // Everything in the next 3 weeks, and never fewer than the next 5 events however far ahead
+    const limit = addDays(today, 21);
+    const list = events.filter(e => e.stop >= today).filter((e, i) => i < 5 || e.start <= limit);
+    $("upcoming").innerHTML = list.length ? list.map(card).join("")
+      : `<div class="empty">Nessun appuntamento in programma al momento.</div>`;
+  }
+
+  function renderMonth() {
+    $("month").textContent = fmt(view, { month: "long", year: "numeric" });
+    const first = addDays(view, -((view.getDay() + 6) % 7));
+    const wds = ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"].map(w => `<div class="wd">${w}</div>`).join("");
+    let cells = "";
+    for (let i = 0; i < 42; i++) {
+      const d = addDays(first, i);
+      if (i === 35 && d.getMonth() !== view.getMonth()) break;
+      const evs = events.filter(e => onDay(e, d));
+      const cls = ["cell", d.getMonth() !== view.getMonth() && "out", d.getDay() % 6 === 0 && "weekend", +d === +today && "is-today"].filter(Boolean).join(" ");
+      const label = fmt(d, { weekday: "long", day: "numeric", month: "long" }) + (evs.length ? `, ${evs.length} appuntamenti` : "");
+      cells += `<button type="button" class="${cls}" data-d="${key(d)}" aria-pressed="${selected === key(d)}" aria-label="${esc(label)}">
+        <span class="n">${d.getDate()}</span>
+        ${evs.slice(0, 2).map(e => `<span class="ev" data-cat="${esc(e.category)}">${ico(e.category)}${esc(e.title)}</span>`).join("")}
+        ${evs.length > 2 ? `<span class="more">+${evs.length - 2} altri</span>` : ""}
+        <span class="dots">${evs.map(e => `<span class="dot" data-cat="${esc(e.category)}">${ico(e.category)}</span>`).join("")}</span>
+      </button>`;
+    }
+    $("grid").innerHTML = wds + cells;
+  }
+
+  function renderDay() {
+    if (!selected) { $("dayview").hidden = true; return; }
+    const d = parse(selected);
+    const evs = events.filter(e => onDay(e, d));
+    $("dayview").hidden = false;
+    $("daytitle").textContent = fmt(d, { weekday: "long", day: "numeric", month: "long" });
+    $("daylist").innerHTML = evs.length ? evs.map(card).join("") : `<div class="empty">Nessun appuntamento in questo giorno.</div>`;
+  }
+
+  const renderAll = () => { renderUpcoming(); renderMonth(); renderDay(); };
+
+  $("grid").addEventListener("click", ev => {
+    const b = ev.target.closest(".cell"); if (!b) return;
+    selected = selected === b.dataset.d ? null : b.dataset.d;
+    renderMonth(); renderDay();
+    if (selected) $("dayview").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" });
+  });
+  $("prev").onclick = () => { view = new Date(view.getFullYear(), view.getMonth() - 1, 1); renderMonth(); };
+  $("next").onclick = () => { view = new Date(view.getFullYear(), view.getMonth() + 1, 1); renderMonth(); };
+  $("todayBtn").onclick = () => { view = new Date(today.getFullYear(), today.getMonth(), 1); renderMonth(); };
+
+  $("legend").innerHTML = Object.entries(CATS).map(([k, l]) => `<span data-cat="${k}">${ico(k)}${l}</span>`).join("");
+
+  function show(data) {
+    if (data.school) { $("school").textContent = data.school; }
+    $("updated").innerHTML = `Aggiornato il <b>${esc(fmt(parse(data.updated), { day: "numeric", month: "long", year: "numeric" }))}</b>`;
+    const notes = [];
+    if (data.sample) notes.push("<b>Anteprima:</b> questi sono appuntamenti di esempio. Il calendario reale della scuola arriverà a breve.");
+    if (data.notice) notes.push(esc(data.notice));
+    if (notes.length) { $("banner").innerHTML = notes.join("<br>"); $("banner").hidden = false; }
+    events = (data.events || []).map(e => ({ ...e, start: parse(e.date), stop: parse(e.end || e.date) }))
+      .sort((a, b) => a.start - b.start || (a.time || "").localeCompare(b.time || ""));
+    $("lock").hidden = true;
+    $("app").hidden = false;
+    $("updated").hidden = false;
+    $("logout").hidden = false;
+    renderAll();
+  }
+
+  // The events are published only encrypted (AES-GCM, key from the password via PBKDF2); see encrypt.mjs
+  const PW_KEY = "calendario-pw";
+  const store = {
+    get() { try { return localStorage.getItem(PW_KEY); } catch (e) { return null; } },
+    set(v) { try { localStorage.setItem(PW_KEY, v); } catch (e) {} },
+    clear() { try { localStorage.removeItem(PW_KEY); } catch (e) {} }
+  };
+  const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  let box = null;
+  const loadBox = () => box || (box = fetch("events.enc.json", { cache: "no-store" })
+    .then(r => { if (!r.ok) throw new Error("load"); return r.json(); })
+    .catch(err => { box = null; throw err; }));
+
+  async function unlock(password) {
+    const b = await loadBox();
+    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveKey"]);
+    const key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: unb64(b.salt), iterations: b.iter, hash: "SHA-256" }, base,
+      { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+    let plain;
+    try { plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(b.iv) }, key, unb64(b.data)); }
+    catch (e) { throw new Error("password"); }
+    return JSON.parse(new TextDecoder().decode(plain));
+  }
+
+  function lockError(msg) { $("lockErr").textContent = msg; $("lockErr").hidden = !msg; }
+
+  $("lockForm").addEventListener("submit", async ev => {
+    ev.preventDefault();
+    const pw = $("pw").value.trim();
+    if (!pw) return;
+    $("unlockBtn").disabled = true; $("unlockBtn").textContent = "Apertura…"; lockError("");
+    try {
+      const data = await unlock(pw);
+      store.set(pw);
+      show(data);
+    } catch (e) {
+      lockError(e.message === "password"
+        ? "Password non corretta. Controlla maiuscole e trattini e riprova."
+        : "Non è stato possibile caricare il calendario. Controlla la connessione e riprova.");
+      $("pw").select();
+    } finally {
+      $("unlockBtn").disabled = false; $("unlockBtn").textContent = "Apri il calendario";
+    }
+  });
+
+  $("logout").onclick = () => { store.clear(); location.reload(); };
+
+  const saved = store.get();
+  if (saved) {
+    $("lock").hidden = true; // avoid flashing the password screen for returning parents
+    unlock(saved).then(show).catch(e => { if (e.message === "password") store.clear(); $("lock").hidden = false; });
+  }
+})();
+</script>
+
+</body></html>
